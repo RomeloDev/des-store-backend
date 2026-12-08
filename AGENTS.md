@@ -120,3 +120,29 @@ Before relying on a package's API, confirm its installed version:
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Testing rules (Pest)
+
+- Write tests with each backend feature. Generate them with
+  `php artisan make:test --pest ProductDetailTest --no-interaction`. Use a
+  class name without a suite directory. Add `--unit` for pure logic or JSON
+  transformations that can run without a database.
+- Prefer feature tests for HTTP endpoints and database behavior. Use
+  `RefreshDatabase` for database-backed tests, factories for fixtures, and
+  factory states for meaningful edge cases. Use the isolated test database
+  configured in `phpunit.xml`.
+- Cover the happy path, the public JSON shape and field types, and failures
+  applicable to the endpoint. The storefront detail response returns
+  `price.amount` as a two-decimal string and `price.currency` as `PHP`.
+  Detail endpoints return `404` for missing or non-public records. When a
+  delete endpoint specifies `204`, assert that its body is empty.
+- Test validation rule failures, access restrictions, filtering, search,
+  sorting, and uniqueness where the endpoint supports them. Cover positive
+  stock, explicit zero, and unknown availability separately when displaying
+  branch inventory.
+- Add a regression test for each fixed bug that an existing test would miss.
+  Never delete or weaken a test to get a pass. If a test expectation conflicts
+  with the intended contract, explain the mismatch before changing it.
+- Run the narrowest relevant test first, for example
+  `php artisan test --compact --filter=ProductDetailTest`. Before finishing a
+  backend change, run the full suite with `php artisan test --compact`.
