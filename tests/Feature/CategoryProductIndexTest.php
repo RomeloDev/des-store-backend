@@ -132,3 +132,29 @@ it('returns five cards per page and uses the product ID to break name ties', fun
     expect(collect($firstPage->json('data'))->pluck('products.id')->all())
         ->toBe($products->take(5)->pluck('id')->all());
 });
+
+it('returns the expected products for each level of the air conditioning tree', function (string $categorySlug, array $expectedSlugs): void {
+    $airConditioning = CategoryFactory::new()->create(['slug' => 'air-conditioning']);
+    $windowType = CategoryFactory::new()->create(['slug' => 'window-type', 'parent_id' => $airConditioning->id]);
+    $splitType = CategoryFactory::new()->create(['slug' => 'split-type', 'parent_id' => $airConditioning->id]);
+
+    ProductFactory::new()->published()->create(['category_id' => $airConditioning->id, 'slug' => 'aircon-overview']);
+    ProductFactory::new()->published()->create(['category_id' => $windowType->id, 'slug' => 'example-window-ac']);
+    ProductFactory::new()->published()->create(['category_id' => $splitType->id, 'slug' => 'example-split-ac']);
+    ProductFactory::new()->create(['category_id' => $splitType->id, 'slug' => 'draft-split-ac']);
+    ProductFactory::new()->published()->create(['slug' => 'unrelated-product']);
+
+    $response = $this->getJson("/api/v1/storefront/categories/{$categorySlug}/products")
+        ->assertOk()
+        ->assertJsonPath('meta.total', count($expectedSlugs));
+
+    expect(collect($response->json('data'))->pluck('products.slug')->sort()->values()->all())
+        ->toBe($expectedSlugs);
+})->with([
+    'parent includes both child categories and its own products' => [
+        'air-conditioning', ['aircon-overview', 'example-split-ac', 'example-window-ac'],
+    ],
+    'window type leaves out its parent and sibling products' => [
+        'window-type', ['example-window-ac'],
+    ],
+]);

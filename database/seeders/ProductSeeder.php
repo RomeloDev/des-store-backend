@@ -17,6 +17,10 @@ class ProductSeeder extends Seeder
             ->where('slug', 'window-type')
             ->value('id');
 
+        $splitTypeId = DB::table('categories')
+            ->where('slug', 'split-type')
+            ->value('id');
+
         $sharpId = DB::table('brands')
             ->where('slug', 'sharp')
             ->value('id');
@@ -25,8 +29,8 @@ class ProductSeeder extends Seeder
             ->where('slug', 'panasonic')
             ->value('id');
 
-        if ($windowTypeId === null || $sharpId === null || $panasonicId === null) {
-            throw new \RuntimeException('Seed Window Type Sharp and Panasonic before running ProductSeeder.');
+        if ($windowTypeId === null || $splitTypeId === null || $sharpId === null || $panasonicId === null) {
+            throw new \RuntimeException('Seed Window Type, Split Type, Sharp, and Panasonic before running ProductSeeder.');
         }
 
         DB::table('products')->updateOrInsert(
@@ -76,6 +80,31 @@ class ProductSeeder extends Seeder
                 ], JSON_THROW_ON_ERROR),
                 'status' => 'published',
             ],
+        );
+
+        DB::table('products')->updateOrInsert(
+            ['sku' => 'AH-X10BEF'],
+            [
+                'category_id' => $splitTypeId,
+                'brand_id' => $sharpId,
+                'kind' => 'appliance',
+                'slug' => 'sharp-ah-x10bef',
+                'name' => 'Sharp J-Tech Split Type AC | AH-X10BEF',
+                'short_description' => '1.0 HP J-Tech Inverter Entry Split Type Aircon',
+                'price_centavos' => 3151000,
+                'compare_at_price_centavos' => null,
+                'specifications' => json_encode([
+                    [
+                        'title' => 'Technical specifications',
+                        'rows' => [
+                            ['label' => 'Cooling Capacity (BTU/HR)', 'value' => '9,500kJ'],
+                            ['label' => 'Power Input (W)', 'value' => '870W'],
+                            ['label' => 'EER (BTU/W)', 'value' => '3.03'],
+                        ],
+                    ],
+                ], JSON_THROW_ON_ERROR),
+                'status' => 'published',
+            ]
         );
     }
 }

@@ -35,5 +35,10 @@ class CategorySeeder extends Seeder
             ['slug' => 'window-type'],
             ['name' => 'Window Type', 'parent_id' => $airconditioningId],
         );
+
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'split-type'],
+            ['name' => 'Split Type', 'parent_id' => $airconditioningId],
+        );
     }
 }

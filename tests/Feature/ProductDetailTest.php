@@ -35,7 +35,7 @@ it('returns the public product detail contract', function (): void {
                 'slug' => 'sharp-af-t522cm',
                 'name' => 'Sharp Window Type AC',
                 'specifications' => $specifications,
-                'price' => ['amount' => '10820.00', 'currency' => 'PHP'],
+                'price' => ['amount' => '10820.00', 'compare_at_amount' => null, 'on_sale' => false, 'currency' => 'PHP'],
                 'brand' => ['name' => 'Sharp', 'slug' => 'sharp'],
                 'category' => ['name' => 'Window Type', 'slug' => 'window-type'],
                 'images' => [],

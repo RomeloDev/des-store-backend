@@ -32,8 +32,10 @@ class ProductController extends Controller
     public function indexByCategory(string $slug): JsonResponse
     {
         $category = Category::query()->where('slug', $slug)->firstOrFail();
+        $categoryIds = $category->children()->pluck('id')->push($category->id);
 
-        $products = $category->products()
+        $products = Product::query()
+            ->whereIn('category_id', $categoryIds)
             ->where('status', 'published')
             ->orderBy('name')
             ->orderBy('id')
@@ -41,5 +43,19 @@ class ProductController extends Controller
             ->paginate(5, ['id', 'brand_id', 'name', 'slug', 'price_centavos', 'compare_at_price_centavos']);
 
         return ProductCardResource::collection($products)->response();
+    }
+
+    public function showByCategory(string $slug): JsonResponse
+    {
+        $category = Category::query()->where('slug', $slug)->firstOrFail();
+
+        return response()->json([
+            'data' => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'children' => $category->children()->get(['name', 'slug'])->toArray(),
+            ],
+        ]);
     }
 }
