@@ -49,5 +49,33 @@ class CategorySeeder extends Seeder
             ['slug' => 'split-type'],
             ['name' => 'Split Type', 'parent_id' => $airconditioningId],
         );
+
+        $laundryId = DB::table('categories')
+            ->where('slug', 'laundry')
+            ->value('id');
+
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'washer-and-dryer'],
+            ['name' => 'Washer & Dryer', 'parent_id' => $laundryId],
+        );
+
+        $washerAndDryerId = DB::table('categories')
+            ->where('slug', 'washer-and-dryer')
+            ->value('id');
+
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'single-tub'],
+            ['name' => 'Single Tub', 'parent_id' => $washerAndDryerId],
+        );
+
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'twin-tub'],
+            ['name' => 'Twin Tub', 'parent_id' => $washerAndDryerId],
+        );
+
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'full-automatic'],
+            ['name' => 'Full Automatic', 'parent_id' => $washerAndDryerId],
+        );
     }
 }
