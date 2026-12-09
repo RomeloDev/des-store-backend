@@ -37,6 +37,7 @@ class Product extends Model
         return [
             'specifications' => 'array',
             'price_centavos' => 'integer',
+            'compare_at_price_centavos' => 'integer',
         ];
     }
 }

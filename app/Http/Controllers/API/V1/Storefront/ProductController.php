@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\V1\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Storefront\ProductCardResource;
 use App\Http\Resources\Storefront\ProductDetailResource;
 use App\Models\Category;
 use App\Models\Product;
@@ -34,8 +35,11 @@ class ProductController extends Controller
 
         $products = $category->products()
             ->where('status', 'published')
-            ->get(['name', 'slug']);
+            ->orderBy('name')
+            ->orderBy('id')
+            ->with(['brand', 'images'])
+            ->paginate(5, ['id', 'brand_id', 'name', 'slug', 'price_centavos', 'compare_at_price_centavos']);
 
-        return response()->json(['data' => $products]);
+        return ProductCardResource::collection($products)->response();
     }
 }
