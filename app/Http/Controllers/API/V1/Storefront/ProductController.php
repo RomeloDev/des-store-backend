@@ -58,4 +58,16 @@ class ProductController extends Controller
             ],
         ]);
     }
+
+    public function indexCategories(): JsonResponse
+    {
+        $categories = Category::query()
+            ->whereNull('parent_id')
+            ->orderBy('name')
+            ->get(['name', 'slug']);
+
+        return response()->json([
+            'data' => $categories->toArray(),
+        ]);
+    }
 }

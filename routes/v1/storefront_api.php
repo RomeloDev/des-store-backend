@@ -8,4 +8,5 @@ Route::prefix('storefront')->group(function () {
         ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
     Route::get('/categories/{slug}/products', [ProductController::class, 'indexByCategory']);
     Route::get('/categories/{slug}', [ProductController::class, 'showByCategory']);
+    Route::get('/categories', [ProductController::class, 'indexCategories']);
 });
