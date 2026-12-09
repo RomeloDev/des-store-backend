@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\V1\Storefront\ProductController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('storefront')->group(function () {
     Route::get('/products/{slug}', [ProductController::class, 'show'])

@@ -41,7 +41,7 @@ class ProductCardResource extends JsonResource
             'image' => $cover ? [
                 'path' => $cover->path,
                 'alt_text' => $cover->alt_text,
-            ] : null
+            ] : null,
         ];
     }
 }

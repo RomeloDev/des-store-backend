@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +17,11 @@ class CategorySeeder extends Seeder
             ['name' => 'Appliances', 'parent_id' => null]
         );
 
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'motorcycle'],
+            ['name' => 'Motorcycle', 'parent_id' => null]
+        );
+
         $appliancesId = DB::table('categories')
             ->where('slug', 'appliances')
             ->value('id');
@@ -25,6 +29,11 @@ class CategorySeeder extends Seeder
         DB::table('categories')->updateOrInsert(
             ['slug' => 'air-conditioning'],
             ['name' => 'Air Conditioning', 'parent_id' => $appliancesId],
+        );
+
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'laundry'],
+            ['name' => 'Laundry', 'parent_id' => $appliancesId]
         );
 
         $airconditioningId = DB::table('categories')
