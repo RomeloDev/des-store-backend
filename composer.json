@@ -47,9 +47,9 @@
             "npm install --ignore-scripts",
             "npm run build"
         ],
-        "dev": [
+       "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan dev"
+            "npx concurrently -c \"#93c5fd,#34d399\" \"php artisan serve\" \"npm --prefix ../next-practice run dev\" --names=laravel,next"
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",

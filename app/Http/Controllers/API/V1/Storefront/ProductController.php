@@ -4,7 +4,9 @@ namespace App\Http\Controllers\API\V1\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Storefront\ProductDetailResource;
+use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 
 class ProductController extends Controller
 {
@@ -24,5 +26,16 @@ class ProductController extends Controller
             ->firstOrFail();
 
         return new ProductDetailResource($product);
+    }
+
+    public function indexByCategory(string $slug): JsonResponse
+    {
+        $category = Category::query()->where('slug', $slug)->firstOrFail();
+
+        $products = $category->products()
+            ->where('status', 'published')
+            ->get(['name', 'slug']);
+
+        return response()->json(['data' => $products]);
     }
 }

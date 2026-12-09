@@ -6,4 +6,5 @@ use App\Http\Controllers\API\V1\Storefront\ProductController;
 Route::prefix('storefront')->group(function () {
     Route::get('/products/{slug}', [ProductController::class, 'show'])
         ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
+    Route::get('/categories/{slug}/products', [ProductController::class, 'indexByCategory']);
 });
