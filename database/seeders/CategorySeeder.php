@@ -79,8 +79,8 @@ class CategorySeeder extends Seeder
         );
 
         DB::table('categories')->updateOrInsert(
-            ['slug' => 'full-automatic'],
-            ['name' => 'Full Automatic', 'parent_id' => $washerAndDryerId],
+            ['slug' => 'fully-automatic'],
+            ['name' => 'Fully Automatic', 'parent_id' => $washerAndDryerId],
         );
 
         // Motorcycle subcategories
