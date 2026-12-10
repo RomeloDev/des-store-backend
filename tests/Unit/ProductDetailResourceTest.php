@@ -8,6 +8,10 @@ it('formats current and comparison prices in the product detail resource', funct
     $resource = new ProductDetailResource((object) [
         'slug' => 'test-product',
         'name' => 'Test product',
+        'kind' => 'appliance',
+        'sku' => 'SKU-TEST',
+        'short_description' => null,
+        'description' => null,
         'price_centavos' => $centavos,
         'compare_at_price_centavos' => $comparison,
         'specifications' => null,

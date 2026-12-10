@@ -133,7 +133,7 @@ it('returns five cards per page and uses the product ID to break name ties', fun
         ->toBe($products->take(5)->pluck('id')->all());
 });
 
-it('returns the expected products for each level of the air conditioning tree', function (string $categorySlug, array $expectedSlugs): void {
+it('returns the expected products for each level of the air conditioning tree', function (string $categorySlug, array $expectedSlugs, string $query = ''): void {
     $airConditioning = CategoryFactory::new()->create(['slug' => 'air-conditioning']);
     $windowType = CategoryFactory::new()->create(['slug' => 'window-type', 'parent_id' => $airConditioning->id]);
     $splitType = CategoryFactory::new()->create(['slug' => 'split-type', 'parent_id' => $airConditioning->id]);
@@ -144,7 +144,7 @@ it('returns the expected products for each level of the air conditioning tree', 
     ProductFactory::new()->create(['category_id' => $splitType->id, 'slug' => 'draft-split-ac']);
     ProductFactory::new()->published()->create(['slug' => 'unrelated-product']);
 
-    $response = $this->getJson("/api/v1/storefront/categories/{$categorySlug}/products")
+    $response = $this->getJson("/api/v1/storefront/categories/{$categorySlug}/products{$query}")
         ->assertOk()
         ->assertJsonPath('meta.total', count($expectedSlugs));
 
@@ -153,6 +153,9 @@ it('returns the expected products for each level of the air conditioning tree', 
 })->with([
     'parent includes both child categories and its own products' => [
         'air-conditioning', ['aircon-overview', 'example-split-ac', 'example-window-ac'],
+    ],
+    'direct mode excludes child categories' => [
+        'air-conditioning', ['aircon-overview'], '?direct=1',
     ],
     'window type leaves out its parent and sibling products' => [
         'window-type', ['example-window-ac'],

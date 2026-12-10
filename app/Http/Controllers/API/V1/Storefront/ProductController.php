@@ -8,6 +8,7 @@ use App\Http\Resources\Storefront\ProductDetailResource;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
@@ -29,10 +30,12 @@ class ProductController extends Controller
         return new ProductDetailResource($product);
     }
 
-    public function indexByCategory(string $slug): JsonResponse
+    public function indexByCategory(Request $request, string $slug): JsonResponse
     {
         $category = Category::query()->where('slug', $slug)->firstOrFail();
-        $categoryIds = $category->children()->pluck('id')->push($category->id);
+        $categoryIds = $request->boolean('direct')
+            ? [$category->id]
+            : $category->children()->pluck('id')->push($category->id);
 
         $products = Product::query()
             ->whereIn('category_id', $categoryIds)
@@ -40,7 +43,8 @@ class ProductController extends Controller
             ->orderBy('name')
             ->orderBy('id')
             ->with(['brand', 'images'])
-            ->paginate(5, ['id', 'brand_id', 'name', 'slug', 'price_centavos', 'compare_at_price_centavos']);
+            ->paginate(5, ['id', 'brand_id', 'name', 'slug', 'price_centavos', 'compare_at_price_centavos'])
+            ->appends($request->only('direct'));
 
         return ProductCardResource::collection($products)->response();
     }

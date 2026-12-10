@@ -22,6 +22,10 @@ class ProductDetailResource extends JsonResource
         return [
             'slug' => $this->slug,
             'name' => $this->name,
+            'kind' => $this->kind,
+            'sku' => $this->sku,
+            'short_description' => $this->short_description,
+            'description' => $this->description,
             'specifications' => $this->specifications ?? [],
             'price' => [
                 'amount' => sprintf('%d.%02d', intdiv($centavos, 100), $centavos % 100),

@@ -24,6 +24,9 @@ it('returns the public product detail contract', function (): void {
         'category_id' => $category->id,
         'slug' => 'sharp-af-t522cm',
         'name' => 'Sharp Window Type AC',
+        'sku' => 'AF-T522CM',
+        'short_description' => '0.5 HP window air conditioner',
+        'description' => 'Manual controls for small rooms.',
         'price_centavos' => 1082000,
         'specifications' => $specifications,
     ]);
@@ -34,6 +37,10 @@ it('returns the public product detail contract', function (): void {
             'data' => [
                 'slug' => 'sharp-af-t522cm',
                 'name' => 'Sharp Window Type AC',
+                'kind' => 'appliance',
+                'sku' => 'AF-T522CM',
+                'short_description' => '0.5 HP window air conditioner',
+                'description' => 'Manual controls for small rooms.',
                 'specifications' => $specifications,
                 'price' => ['amount' => '10820.00', 'compare_at_amount' => null, 'on_sale' => false, 'currency' => 'PHP'],
                 'brand' => ['name' => 'Sharp', 'slug' => 'sharp'],
@@ -43,6 +50,15 @@ it('returns the public product detail contract', function (): void {
             ],
         ]);
 });
+
+it('includes the kind for vehicles without branch stock', function (string $kind): void {
+    $product = ProductFactory::new()->published()->create(['kind' => $kind]);
+
+    $this->getJson("/api/v1/storefront/products/{$product->slug}")
+        ->assertOk()
+        ->assertJsonPath('data.kind', $kind)
+        ->assertJsonPath('data.branch_inventory', []);
+})->with(['motorcycle', 'bajaj', 'e_bike']);
 
 it('returns 404 for unpublished products', function (string $status): void {
     $product = ProductFactory::new()->create(['status' => $status]);
