@@ -31,5 +31,27 @@ class HomepageSlideSeeder extends Seeder
                 'is_published' => true,
             ],
         );
+
+        HomepageSlide::updateOrCreate(
+            ['slot' => 'wide', 'image_path' => 'homepage/sample_16x9.jpg'],
+            [
+                'title' => 'Sample 16x9 Slide',
+                'link_url' => '/categories/air-conditioning',
+                'alt_text' => 'Sample 16x9 Slide',
+                'sort_order' => 1,
+                'is_published' => true,
+            ],
+        );
+
+        HomepageSlide::updateOrCreate(
+            ['slot' => 'square', 'image_path' => 'homepage/sample_1x1.jpg'],
+            [
+                'title' => 'Sample Square Slide',
+                'link_url' => '/categories/laundry',
+                'alt_text' => 'Sample Square Slide',
+                'sort_order' => 1,
+                'is_published' => true,
+            ],
+        );
     }
 }
