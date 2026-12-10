@@ -14,12 +14,12 @@ class CategorySeeder extends Seeder
     {
         DB::table('categories')->updateOrInsert(
             ['slug' => 'appliances'],
-            ['name' => 'Appliances', 'parent_id' => null]
+            ['name' => 'Appliances', 'parent_id' => null, 'icon' => 'category_icons/refrigerator.svg']
         );
 
         DB::table('categories')->updateOrInsert(
             ['slug' => 'motorcycle'],
-            ['name' => 'Motorcycle', 'parent_id' => null]
+            ['name' => 'Motorcycle', 'parent_id' => null, 'icon' => 'category_icons/person-cycling.svg']
         );
 
         DB::table('categories')->updateOrInsert(
@@ -33,12 +33,12 @@ class CategorySeeder extends Seeder
 
         DB::table('categories')->updateOrInsert(
             ['slug' => 'air-conditioning'],
-            ['name' => 'Air Conditioning', 'parent_id' => $appliancesId],
+            ['name' => 'Air Conditioning', 'parent_id' => $appliancesId, 'icon' => 'category_icons/air-vent.svg'],
         );
 
         DB::table('categories')->updateOrInsert(
             ['slug' => 'laundry'],
-            ['name' => 'Laundry', 'parent_id' => $appliancesId]
+            ['name' => 'Laundry', 'parent_id' => $appliancesId, 'icon' => 'category_icons/washing-machine.svg']
         );
 
         $airconditioningId = DB::table('categories')

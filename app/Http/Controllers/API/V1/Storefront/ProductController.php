@@ -57,6 +57,7 @@ class ProductController extends Controller
             'data' => [
                 'id' => $category->id,
                 'name' => $category->name,
+                'icon' => $category->icon_url,
                 'slug' => $category->slug,
                 'children' => $category->children()->get(['name', 'slug'])->toArray(),
             ],
