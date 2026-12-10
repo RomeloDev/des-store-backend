@@ -22,6 +22,11 @@ class CategorySeeder extends Seeder
             ['name' => 'Motorcycle', 'parent_id' => null]
         );
 
+        DB::table('categories')->updateOrInsert(
+            ['slug' => 'e-bikes'],
+            ['name' => 'E-Bikes', 'parent_id' => null]
+        );
+
         $appliancesId = DB::table('categories')
             ->where('slug', 'appliances')
             ->value('id');
@@ -77,5 +82,24 @@ class CategorySeeder extends Seeder
             ['slug' => 'full-automatic'],
             ['name' => 'Full Automatic', 'parent_id' => $washerAndDryerId],
         );
+
+        // Motorcycle subcategories
+        $motorcycleId = DB::table('categories')
+            ->where('slug', 'motorcycle')
+            ->value('id');
+
+        $motocycleSubCategories = [
+            ['slug' => 'yamaha', 'name' => 'Yamaha'],
+            ['slug' => 'suzuki', 'name' => 'Suzuki'],
+            ['slug' => 'kawasaki', 'name' => 'Kawasaki'],
+            ['slug' => 'honda', 'name' => 'Honda'],
+        ];
+
+        foreach ($motocycleSubCategories as $subcategory) {
+            DB::table('categories')->updateOrInsert(
+                ['slug' => $subcategory['slug']],
+                ['name' => $subcategory['name'], 'parent_id' => $motorcycleId]
+            );
+        }
     }
 }
