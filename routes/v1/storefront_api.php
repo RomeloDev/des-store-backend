@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\V1\Storefront\CartController;
 use App\Http\Controllers\API\V1\Storefront\HomepageSlideController;
 use App\Http\Controllers\API\V1\Storefront\ProductController;
 use App\Http\Controllers\API\V1\Storefront\ReviewController;
@@ -15,4 +16,5 @@ Route::prefix('storefront')->middleware('throttle:60,1')->group(function () {
     Route::get('/featured-products', [ProductController::class, 'featured']);
     Route::get('/products/{slug}/reviews', [ReviewController::class, 'index']);
     Route::post('/products/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:review-submissions');
+    Route::post('/cart/items', [CartController::class, 'store']);
 });
