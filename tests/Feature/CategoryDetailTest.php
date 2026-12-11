@@ -6,9 +6,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 it('returns Air Conditioning and only its direct children under data', function (): void {
+    config(['filesystems.disks.public.url' => 'https://assets.example.test/storage']);
+
     $airConditioning = CategoryFactory::new()->create([
         'name' => 'Air Conditioning',
         'slug' => 'air-conditioning',
+        'icon' => 'category_icons/air-vent.svg',
     ]);
     $windowType = CategoryFactory::new()->create([
         'name' => 'Window Type',
@@ -25,10 +28,11 @@ it('returns Air Conditioning and only its direct children under data', function 
 
     $response = $this->getJson('/api/v1/storefront/categories/air-conditioning')
         ->assertOk()
-        ->assertExactJsonStructure(['data' => ['id', 'name', 'slug', 'children' => ['*' => ['name', 'slug']]]])
+        ->assertExactJsonStructure(['data' => ['id', 'name', 'slug', 'icon', 'children' => ['*' => ['name', 'slug']]]])
         ->assertJsonPath('data.id', $airConditioning->id)
         ->assertJsonPath('data.name', 'Air Conditioning')
-        ->assertJsonPath('data.slug', 'air-conditioning');
+        ->assertJsonPath('data.slug', 'air-conditioning')
+        ->assertJsonPath('data.icon', 'https://assets.example.test/storage/category_icons/air-vent.svg');
 
     expect(collect($response->json('data.children'))->sortBy('slug')->values()->all())->toBe([
         ['name' => 'Split Type', 'slug' => 'split-type'],
@@ -51,6 +55,7 @@ it('returns an empty children array for Window Type', function (): void {
                 'id' => $windowType->id,
                 'name' => 'Window Type',
                 'slug' => 'window-type',
+                'icon' => null,
                 'children' => [],
             ],
         ]);

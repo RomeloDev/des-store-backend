@@ -75,4 +75,49 @@ class ProductController extends Controller
             'data' => $categories->toArray(),
         ]);
     }
+
+    protected function collectCategoryIds(int $parentId, \Illuminate\Support\Collection $groupedCategories): array
+    {
+        $categoryIds = [$parentId];
+
+        if ($groupedCategories->has($parentId)) {
+            foreach ($groupedCategories->get($parentId) as $childCategory) {
+                $categoryIds = array_merge($categoryIds, $this->collectCategoryIds($childCategory->id, $groupedCategories));
+            }
+        }
+
+        return $categoryIds;
+    }
+
+    public function featured(): JsonResponse
+    {
+        $categories = Category::query()->get(['id', 'name', 'slug', 'parent_id']);
+
+        $childrenByParent = $categories->groupBy('parent_id');
+        $sections = [];
+
+        foreach ($categories->whereNull('parent_id')->sortBy('name') as $root) {
+            $categoryIds = $this->collectCategoryIds($root->id, $childrenByParent);
+
+            $products = Product::query()
+            ->whereIn('category_id', $categoryIds)
+            ->where('status', 'published')
+            ->with(['brand', 'images'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(4)
+            ->get();
+
+            if ($products->isEmpty()) {
+                continue;
+            }
+
+            $sections[] = [
+                'category' => ['name' => $root->name, 'slug' => $root->slug],
+                'products' => ProductCardResource::collection($products),
+            ];
+        }
+
+        return response()->json(['data' => $sections,]);
+    }
 }

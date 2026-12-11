@@ -11,4 +11,5 @@ Route::prefix('storefront')->group(function () {
     Route::get('/categories/{slug}', [ProductController::class, 'showByCategory']);
     Route::get('/categories', [ProductController::class, 'indexCategories']);
     Route::get('/homepage-slides', [HomepageSlideController::class, 'index']);
+    Route::get('/featured-products', [ProductController::class, 'featured']);
 });
