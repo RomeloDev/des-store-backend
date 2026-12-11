@@ -28,5 +28,9 @@ class BranchInventorySeeder extends Seeder
             ['product_id' => 1, 'branch_id' => $cebuBranchId],
             ['quantity' => 20]
         );
+        DB::table('branch_inventory')->updateOrInsert(
+            ['product_id' => 5, 'branch_id' => $boholBranchId],
+            ['quantity' => 24]
+        );
     }
 }

@@ -13,7 +13,7 @@ class ProductImageSeeder extends Seeder
      */
     public function run(): void
     {
-        $product = Product::where('slug', 'sharp-af-t522cm')->firstOrFail();
+        $sharp_af_t522cm = Product::where('slug', 'sharp-af-t522cm')->firstOrFail();
 
         $sharpProductImage = [
             [
@@ -28,8 +28,28 @@ class ProductImageSeeder extends Seeder
             ]
         ];
 
+        $honda_ww160st = Product::where('slug', 'honda-ww160st')->firstOrFail();
+
+        $motorcyleProductImage = [
+            [
+                'path' => '/storage/products/PCX-STANDARD-Premier-Red-Metallic.png',
+                'alt_text' => 'Honda PCX160 (Roadsync) Standard Model in Premier Red Metallic',
+                'sort_order' => 0,
+            ],
+        ];
+
         foreach ($sharpProductImage as $image) {
-            $product->images()->updateOrCreate(
+            $sharp_af_t522cm->images()->updateOrCreate(
+                ['path' => $image['path']],
+                [
+                    'alt_text' => $image['alt_text'],
+                    'sort_order' => $image['sort_order'],
+                ],
+            );
+        }
+
+        foreach ($motorcyleProductImage as $image) {
+            $honda_ww160st->images()->updateOrCreate(
                 ['path' => $image['path']],
                 [
                     'alt_text' => $image['alt_text'],

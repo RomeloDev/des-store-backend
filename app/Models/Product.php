@@ -40,4 +40,9 @@ class Product extends Model
             'compare_at_price_centavos' => 'integer',
         ];
     }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
 }

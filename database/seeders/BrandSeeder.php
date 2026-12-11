@@ -28,5 +28,9 @@ class BrandSeeder extends Seeder
             ['slug' => 'panasonic'],
             ['name' => 'Panasonic']
         );
+        DB::table('brands')->updateOrInsert(
+            ['slug' => 'honda'],
+            ['name' => 'Honda']
+        );
     }
 }
