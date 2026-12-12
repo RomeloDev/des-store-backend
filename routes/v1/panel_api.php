@@ -11,4 +11,5 @@ Route::prefix('panel')->group(function () {
     Route::get('/me', MeController::class)->middleware('auth:sanctum');
     Route::post('/logout', LogoutController::class)->middleware('auth:web');
     Route::get('/orders', [OrderController::class, 'index'])->middleware('auth:sanctum');
+    Route::get('/orders/{reference}', [OrderController::class, 'show'])->whereUlid('reference')->middleware('auth:sanctum');
 });

@@ -31,4 +31,33 @@ class OrderController extends Controller
 
         return response()->json($orders)->header('Cache-Control', 'private, no-store');
     }
+
+    public function show(Request $request, string $reference): JsonResponse
+    {
+        abort_unless(
+            in_array('orders.view', $request->user()->panelPermissions(), true),
+            403,
+        );
+
+        $order = DB::table('orders')
+            ->join('branches', 'branches.id', '=', 'orders.branch_id')
+            ->where('orders.reference', $reference)
+            ->select('orders.reference', 'orders.status', 'branches.name as branch_name')
+            ->addSelect('orders.customer_name', 'orders.phone', 'orders.delivery_address', 'orders.items')
+            ->first();
+
+        abort_if($order === null, 404);
+
+        $order->items = array_map(
+            static fn (array $item): array => [
+                'name' => $item['name'],
+                'quantity' => $item['quantity'],
+                'unit_price_centavos' => $item['unit_price_centavos'],
+                'subtotal_centavos' => $item['subtotal_centavos'],
+            ],
+            json_decode($order->items, true, 512, JSON_THROW_ON_ERROR),
+        );
+
+        return response()->json(['data' => $order])->header('Cache-Control', 'private, no-store');
+    }
 }
