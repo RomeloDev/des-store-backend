@@ -3,7 +3,6 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,5 +27,18 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function panelPermissions(): array
+    {
+        $staff = ['orders.view', 'orders.update', 'inventory.manage'];
+        $cms = ['cms.slides.view', 'cms.slides.edit', 'cms.slides.publish'];
+
+        return match ($this->role) {
+            'admin' => [...$staff, ...$cms, 'users.manage'],
+            'staff' => $staff,
+            'content_creator' => $cms,
+            default => [],
+        };
     }
 }

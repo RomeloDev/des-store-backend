@@ -1,0 +1,12 @@
+<?php
+
+use App\Http\Controllers\API\V1\Auth\LoginController;
+use App\Http\Controllers\API\V1\Auth\LogoutController;
+use App\Http\Controllers\API\V1\Auth\MeController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('panel')->group(function () {
+    Route::post('/login', LoginController::class)->middleware('throttle:panel-login');
+    Route::get('/me', MeController::class)->middleware('auth:sanctum');
+    Route::post('/logout', LogoutController::class)->middleware('auth:web');
+});

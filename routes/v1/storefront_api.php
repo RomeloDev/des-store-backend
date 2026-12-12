@@ -17,4 +17,10 @@ Route::prefix('storefront')->middleware('throttle:60,1')->group(function () {
     Route::get('/products/{slug}/reviews', [ReviewController::class, 'index']);
     Route::post('/products/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:review-submissions');
     Route::post('/cart/items', [CartController::class, 'store']);
+    Route::get('/cart', [CartController::class, 'show']);
+    Route::patch('/cart/items/{item}', [CartController::class, 'update'])->whereNumber('item');
+    Route::delete('/cart/items/{item}', [CartController::class, 'destroy'])->whereNumber('item');
+    Route::put('/cart/coupon', [CartController::class, 'applyCoupon']);
+    Route::delete('/cart/coupon', [CartController::class, 'removeCoupon']);
+    Route::post('/cart/checkout', [CartController::class, 'checkout']);
 });
