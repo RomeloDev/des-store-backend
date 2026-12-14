@@ -12,4 +12,5 @@ Route::prefix('panel')->group(function () {
     Route::post('/logout', LogoutController::class)->middleware('auth:web');
     Route::get('/orders', [OrderController::class, 'index'])->middleware('auth:sanctum');
     Route::get('/orders/{reference}', [OrderController::class, 'show'])->whereUlid('reference')->middleware('auth:sanctum');
+    Route::patch('/orders/{reference}/status', [OrderController::class, 'updateStatus'])->whereUlid('reference')->middleware('auth:sanctum');
 });

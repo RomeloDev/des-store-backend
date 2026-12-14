@@ -68,4 +68,31 @@ class OrderController extends Controller
 
         return response()->json(['data' => $order])->header('Cache-Control', 'private, no-store');
     }
+
+    public function updateStatus(Request $request, string $reference): JsonResponse
+    {
+        abort_unless(
+            in_array('orders.update', $request->user()->panelPermissions(), true),
+            403,
+        );
+
+        $request->validate(['status' => ['required', 'in:fulfilled']]);
+
+        $order = DB::table('orders')->where('reference', $reference);
+
+        $updated = (clone $order)->where('status', 'pending')->update([
+            'status' => 'fulfilled',
+            'updated_at' => now(),
+        ]);
+
+        if ($updated === 0) {
+            $currentStatus = $order->value('status');
+            abort_if($currentStatus === null, 404);
+            abort_unless($currentStatus === 'fulfilled', 409);
+        }
+
+        return response()->json([
+            'data' => ['reference' => $reference, 'status' => 'fulfilled'],
+        ])->header('Cache-Control', 'private, no-store');
+    }
 }
