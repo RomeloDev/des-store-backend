@@ -15,4 +15,5 @@ Route::prefix('panel')->group(function () {
     Route::get('/orders/{reference}', [OrderController::class, 'show'])->whereUlid('reference')->middleware('auth:sanctum');
     Route::patch('/orders/{reference}/status', [OrderController::class, 'updateStatus'])->whereUlid('reference')->middleware('auth:sanctum');
     Route::get('/inventory', [InventoryController::class, 'index'])->middleware('auth:sanctum');
+    Route::patch('/inventory/{inventory}', [InventoryController::class, 'update'])->whereNumber('inventory')->middleware('auth:sanctum');
 });
