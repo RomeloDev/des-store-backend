@@ -6,7 +6,7 @@ use App\Http\Controllers\API\V1\Storefront\ProductController;
 use App\Http\Controllers\API\V1\Storefront\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('storefront')->middleware('throttle:60,1')->group(function () {
+Route::prefix('storefront')->middleware('throttle:90,1')->group(function () {
     Route::get('/products/{slug}', [ProductController::class, 'show'])
         ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
     Route::get('/categories/{slug}/products', [ProductController::class, 'indexByCategory']);

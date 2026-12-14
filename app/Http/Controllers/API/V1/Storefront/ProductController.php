@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ProductController extends Controller
 {
@@ -66,14 +67,15 @@ class ProductController extends Controller
 
     public function indexCategories(): JsonResponse
     {
-        $categories = Category::query()
-            ->whereNull('parent_id')
-            ->orderBy('name')
-            ->get(['name', 'slug']);
+        $categories = Cache::remember('storefront:categories:index', 600, function (): array {
+            return Category::query()
+                ->whereNull('parent_id')
+                ->orderBy('name')
+                ->get(['name', 'slug'])
+                ->toArray();
+        });
 
-        return response()->json([
-            'data' => $categories->toArray(),
-        ]);
+        return response()->json(['data' => $categories]);
     }
 
     protected function collectCategoryIds(int $parentId, \Illuminate\Support\Collection $groupedCategories): array

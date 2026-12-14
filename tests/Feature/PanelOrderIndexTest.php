@@ -40,27 +40,11 @@ it('paginates order summaries newest first with a stable order for matching date
 
     $references = [];
     for ($number = 1; $number <= 21; $number++) {
-        $cartId = DB::table('carts')->insertGetId([
-            'branch_id' => $branch->id,
-            'guest_token_hash' => hash('sha256', "panel-order-cart-$number"),
-            'expires_at' => now()->addDay(),
-        ]);
-        $references[$number] = (string) Str::ulid();
-
-        DB::table('orders')->insert([
-            'cart_id' => $cartId,
-            'branch_id' => $branch->id,
-            'reference' => $references[$number],
-            'status' => 'pending',
-            'customer_name' => 'Fixture Customer',
-            'phone' => '09000000000',
-            'delivery_address' => 'Fixture address',
-            'items' => '[]',
-            'subtotal_centavos' => 125000,
-            'discount_centavos' => 0,
-            'total_centavos' => 125000,
-            'created_at' => $number === 1 ? '2026-01-02 12:00:00' : '2026-01-01 12:00:00',
-        ]);
+        $references[$number] = createPanelIndexOrder(
+            $branch->id,
+            'pending',
+            $number === 1 ? '2026-01-02 12:00:00' : '2026-01-01 12:00:00',
+        );
     }
 
     $firstPage = $this->getJson('/api/v1/panel/orders')
@@ -87,3 +71,85 @@ it('paginates order summaries newest first with a stable order for matching date
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.reference', $references[2]);
 });
+
+it('filters panel orders by the requested status', function (string $status): void {
+    $this->actingAs(User::factory()->create(['role' => 'staff']), 'web');
+    $branch = BranchFactory::new()->create();
+    $references = [];
+    foreach (['pending', 'fulfilled', 'canceled'] as $fixtureStatus) {
+        $references[$fixtureStatus] = createPanelIndexOrder($branch->id, $fixtureStatus);
+    }
+
+    $this->getJson("/api/v1/panel/orders?status=$status")
+        ->assertOk()
+        ->assertJsonPath('total', 1)
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.reference', $references[$status])
+        ->assertJsonPath('data.0.status', $status);
+})->with(['pending', 'fulfilled', 'canceled']);
+
+it('rejects an invalid order status filter', function (): void {
+    $this->actingAs(User::factory()->create(['role' => 'staff']), 'web');
+
+    $this->getJson('/api/v1/panel/orders?status=invalid')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['status']);
+});
+
+it('checks order permission before validating the status filter', function (): void {
+    $this->actingAs(User::factory()->create(['role' => 'content_creator']), 'web');
+
+    $this->getJson('/api/v1/panel/orders?status=invalid')->assertForbidden();
+});
+
+it('preserves the status filter in both pagination directions', function (): void {
+    $this->actingAs(User::factory()->create(['role' => 'staff']), 'web');
+    $branch = BranchFactory::new()->create();
+    createPanelIndexOrder($branch->id, 'fulfilled');
+    for ($number = 1; $number <= 21; $number++) {
+        createPanelIndexOrder($branch->id, 'pending');
+    }
+
+    $firstPage = $this->getJson('/api/v1/panel/orders?status=pending')
+        ->assertOk()
+        ->assertJsonPath('total', 21)
+        ->assertJsonCount(20, 'data');
+
+    $secondPage = $this->getJson('/api/v1/panel/orders?status=pending&page=2')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.status', 'pending');
+
+    expect($firstPage->json('next_page_url'))->toContain('status=pending');
+    expect($secondPage->json('prev_page_url'))->toContain('status=pending');
+});
+
+function createPanelIndexOrder(
+    int $branchId,
+    string $status,
+    string $createdAt = '2026-01-01 12:00:00',
+): string {
+    $reference = (string) Str::ulid();
+    $cartId = DB::table('carts')->insertGetId([
+        'branch_id' => $branchId,
+        'guest_token_hash' => hash('sha256', $reference),
+        'expires_at' => now()->addDay(),
+    ]);
+
+    DB::table('orders')->insert([
+        'cart_id' => $cartId,
+        'branch_id' => $branchId,
+        'reference' => $reference,
+        'status' => $status,
+        'customer_name' => 'Fixture Customer',
+        'phone' => '09000000000',
+        'delivery_address' => 'Fixture address',
+        'items' => '[]',
+        'subtotal_centavos' => 125000,
+        'discount_centavos' => 0,
+        'total_centavos' => 125000,
+        'created_at' => $createdAt,
+    ]);
+
+    return $reference;
+}

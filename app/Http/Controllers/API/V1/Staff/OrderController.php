@@ -11,10 +11,16 @@ class OrderController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        abort_unless(
+         abort_unless(
             in_array('orders.view', $request->user()->panelPermissions(), true),
             403,
         );
+
+        $filters = $request->validate([
+            'status' => ['sometimes', 'required', 'string', 'in:pending,fulfilled,canceled'],
+        ]);
+
+        $status = $filters['status'] ?? null;
 
         $orders = DB::table('orders')
             ->join('branches', 'branches.id', '=', 'orders.branch_id')
@@ -27,7 +33,9 @@ class OrderController extends Controller
             )
             ->orderByDesc('orders.created_at')
             ->orderByDesc('orders.id')
-            ->paginate(20);
+            ->when($status !== null, fn ($query) => $query->where('orders.status', $status))
+            ->paginate(20)
+            ->appends($filters);
 
         return response()->json($orders)->header('Cache-Control', 'private, no-store');
     }
