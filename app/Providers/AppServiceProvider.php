@@ -35,5 +35,15 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(30)->by($request->ip()),
             ];
         });
+
+        RateLimiter::for('post-inquiries', function (Request $request): array {
+            $input = $request->input('customer_email');
+            $email = is_string($input) ? strtolower(trim($input)) : '';
+
+            return [
+                Limit::perMinute(10)->by('email-ip:'.hash('sha256', $email).'|'.$request->ip()),
+                Limit::perMinute(30)->by($request->ip()),
+            ];
+        });
     }
 }

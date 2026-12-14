@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\V1\Storefront\CartController;
 use App\Http\Controllers\API\V1\Storefront\HomepageSlideController;
+use App\Http\Controllers\API\V1\Storefront\InquiryController;
 use App\Http\Controllers\API\V1\Storefront\ProductController;
 use App\Http\Controllers\API\V1\Storefront\ReviewController;
 use Illuminate\Support\Facades\Route;
@@ -23,4 +24,5 @@ Route::prefix('storefront')->middleware('throttle:90,1')->group(function () {
     Route::put('/cart/coupon', [CartController::class, 'applyCoupon']);
     Route::delete('/cart/coupon', [CartController::class, 'removeCoupon']);
     Route::post('/cart/checkout', [CartController::class, 'checkout']);
+    Route::post('/inquiries', [InquiryController::class, 'store']);
 });
