@@ -31,7 +31,7 @@ class User extends Authenticatable
 
     public function panelPermissions(): array
     {
-        $staff = ['orders.view', 'orders.update', 'inventory.manage'];
+        $staff = ['orders.view', 'orders.update', 'inventory.manage', 'inquiries.view'];
         $cms = ['cms.slides.view', 'cms.slides.edit', 'cms.slides.publish'];
 
         return match ($this->role) {
