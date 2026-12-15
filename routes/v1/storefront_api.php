@@ -24,5 +24,5 @@ Route::prefix('storefront')->middleware('throttle:90,1')->group(function () {
     Route::put('/cart/coupon', [CartController::class, 'applyCoupon']);
     Route::delete('/cart/coupon', [CartController::class, 'removeCoupon']);
     Route::post('/cart/checkout', [CartController::class, 'checkout']);
-    Route::post('/inquiries', [InquiryController::class, 'store']);
+    Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:post-inquiries');
 });
