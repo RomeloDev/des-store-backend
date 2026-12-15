@@ -35,4 +35,38 @@ class InquiryController extends Controller
 
         return response()->json($query)->header('Cache-Control', 'private, no-store');
     }
+
+    public function updateStatus(Request $request, string $inquiry): JsonResponse
+    {
+        abort_unless(
+            in_array('inquiries.update', $request->user()->panelPermissions(), true),
+            403,
+        );
+
+        $input = $request->validate([
+            'status' => ['required', 'string', 'in:contacted,closed'],
+        ]);
+
+        $target = $input['status'];
+        $allowedFrom = $target === 'contacted' ? ['new'] : ['new', 'contacted'];
+        $id = filter_var($inquiry, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        abort_if($id === false, 404);
+
+        $row = DB::table('inquiries')->where('id', $id);
+
+        $updated = (clone $row)->whereIn('status', $allowedFrom)->update([
+            'status' => $target,
+            'updated_at' => now(),
+        ]);
+
+        if ($updated === 0) {
+            $currentStatus = $row->value('status');
+            abort_if($currentStatus === null, 404);
+            abort_unless($currentStatus === $target, 409, 'This status change is no longer allowed.');
+        }
+
+        return response()->json([
+            'data' => ['id' => $id, 'status' => $target],
+        ])->header('Cache-Control', 'private, no-store');
+    }
 }

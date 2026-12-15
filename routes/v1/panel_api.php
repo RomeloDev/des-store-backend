@@ -20,4 +20,5 @@ Route::prefix('panel')->group(function () {
     Route::get('/inventory', [InventoryController::class, 'index'])->middleware('auth:sanctum');
     Route::patch('/inventory/{inventory}', [InventoryController::class, 'update'])->whereNumber('inventory')->middleware('auth:sanctum');
     Route::get('/inquiries', [InquiryController::class, 'index'])->middleware('auth:sanctum');
+    Route::patch('/inquiries/{inquiry}/status', [InquiryController::class, 'updateStatus'])->whereNumber('inquiry')->middleware('auth:sanctum');
 });
