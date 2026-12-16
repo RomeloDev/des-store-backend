@@ -7,6 +7,7 @@ use App\Http\Controllers\API\V1\Staff\InquiryController;
 use App\Http\Controllers\API\V1\Staff\InquiryDraftController;
 use App\Http\Controllers\API\V1\Staff\InventoryController;
 use App\Http\Controllers\API\V1\Staff\OrderController;
+use App\Http\Controllers\API\V1\Staff\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('panel')->group(function () {
@@ -23,4 +24,5 @@ Route::prefix('panel')->group(function () {
     Route::get('/inquiries', [InquiryController::class, 'index'])->middleware('auth:sanctum');
     Route::post('/inquiries/{inquiry}/draft', InquiryDraftController::class)->whereNumber('inquiry')->middleware(['auth:sanctum', 'throttle:inquiry-drafts']);
     Route::patch('/inquiries/{inquiry}/status', [InquiryController::class, 'updateStatus'])->whereNumber('inquiry')->middleware('auth:sanctum');
+    Route::get('/users', [UserController::class, 'index'])->middleware('auth:sanctum');
 });
